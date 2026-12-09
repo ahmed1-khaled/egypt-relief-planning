@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egypt Relief Planning | Group 19</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#142B3B; --midnight:#102A43; --slate:#246B8A; --teal:#2E8F83;
+  --ivory:#F5F2EB; --white:#FFFFFF; --amber:#D49A3A; --terra:#C86B5A;
+  --grey:#6B7780; --border:#D9DED9; --mist:#9FB3C0;
+  --serif:'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --sans:'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
+  --mono:'IBM Plex Mono', Consolas, 'Courier New', monospace;
+  --arabic:'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b1f2d;overflow:hidden;font-family:var(--sans);color:var(--navy)}
+.deck{position:fixed;inset:0}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:50% 50%}
+
+/* Slides */
+.slide{position:absolute;inset:0;background:var(--ivory);color:var(--navy);overflow:hidden;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility .5s;padding:0}
+.slide.dark{background:var(--midnight);color:var(--ivory)}
+.slide.is-active{opacity:1;visibility:visible}
+.slide>*{position:absolute}
+.kicker{font:400 26px/1.3 var(--sans);color:var(--grey);left:130px;top:104px}
+.dark .kicker{color:var(--mist)}
+.h1{font:600 104px/1.02 var(--serif);letter-spacing:-.015em;left:130px;top:150px;width:900px}
+.h2{font:600 66px/1.08 var(--serif);letter-spacing:-.01em;left:130px;top:150px;width:1640px}
+.sub{font:400 36px/1.4 var(--sans);left:130px;top:430px;width:820px;color:#cfdbe3}
+.lede{font:400 32px/1.45 var(--sans);width:1500px}
+.body{font:400 28px/1.5 var(--sans)}
+.foot{font:400 19px/1.45 var(--sans);color:var(--grey);left:130px;bottom:44px;width:1500px}
+.dark .foot{color:var(--mist)}
+.mono{font-family:var(--mono)}
+.tick{font:400 30px/1.4 var(--sans);position:relative;padding-left:46px;margin-bottom:18px}
+.tick::before{content:"";position:absolute;left:0;top:.62em;width:20px;height:2px;background:var(--teal)}
+.dark .tick::before{background:var(--amber)}
+.rule{position:absolute;height:1px;background:var(--border)}
+.dark .rule{background:#2c4658}
+.lbl{font:500 22px/1.3 var(--sans);color:var(--grey)}
+.dark .lbl{color:var(--mist)}
+.sw{display:inline-block;width:14px;height:14px;margin-right:10px;vertical-align:-1px}
+
+/* Interactive groups */
+[data-group]{cursor:pointer}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border)}
+.tab{background:none;border:0;border-bottom:3px solid transparent;font:500 26px var(--sans);color:var(--grey);padding:14px 22px 12px;margin-bottom:-1px}
+.tab.is-on{color:var(--navy);border-bottom-color:var(--navy)}
+.tab:focus-visible,.slide button:focus-visible{outline:2px solid var(--slate);outline-offset:3px}
+.dark .tab{color:var(--mist)}
+.dark .tab.is-on{color:var(--ivory);border-bottom-color:var(--amber)}
+.dark .tabs{border-bottom-color:#2c4658}
+.pane{display:none}
+.pane.is-on{display:block}
+.pane:not(.is-on){display:none !important}
+
+/* Math */
+.m{font-family:var(--serif);font-style:italic;font-size:inherit}
+.m sub,.m sup{font-size:.68em;font-style:italic}
+.eq{font-family:var(--serif);font-size:44px;line-height:1.5;color:var(--navy)}
+.eq .t1{color:var(--navy)} .eq .t2{color:var(--slate)} .eq .t3{color:var(--teal)} .eq .t4{color:var(--terra)} .eq .t5{color:#b07d26}
+.eq sub,.eq sup{font-size:.62em}
+.chip{font:500 20px var(--mono);padding:4px 10px;border:1px solid currentColor;display:inline-block}
+
+/* Network svg */
+.net .link{stroke:var(--grey);stroke-opacity:.16;stroke-width:1.2}
+.net .link.closed{stroke-dasharray:4 6;stroke-opacity:.12}
+.net .zone{fill:var(--navy);}
+.net .wh.open{fill:var(--teal);stroke:var(--navy);stroke-width:2}
+.net .wh.closed{fill:var(--ivory);stroke:var(--grey);stroke-width:2.5;stroke-dasharray:5 4}
+.net .wtxt{font:500 22px var(--sans);fill:var(--navy)}
+.net .wsub{font:400 18px var(--sans);fill:var(--grey)}
+.net .dtxt{font:400 12px var(--mono);fill:var(--grey)}
+.dark .net .link{stroke:var(--mist);stroke-opacity:.22}
+.dark .net .zone{fill:var(--mist)}
+.dark .net .wh.open{fill:var(--amber);stroke:var(--ivory)}
+.dark .net .wh.closed{fill:var(--midnight);stroke:var(--mist)}
+.dark .net .wtxt{fill:var(--ivory)}
+.dark .net .wsub{fill:var(--mist)}
+
+/* Slide-specific pieces */
+.pnode{position:absolute;width:430px;height:210px;border-top:6px solid var(--slate);background:var(--white);padding:26px 28px;top:330px}
+.pnode h3{font:600 34px/1.2 var(--serif);margin-bottom:10px}
+.pnode p{font:400 24px/1.4 var(--sans);color:var(--grey)}
+.warn{position:absolute;font:500 20px var(--sans);padding:8px 14px;color:var(--navy);white-space:nowrap}
+.bar-row{position:absolute;left:130px;width:1660px;height:70px}
+.bar-row .lab{position:absolute;left:0;top:14px;width:330px;font:500 26px var(--sans)}
+.bar-row .lab small{display:block;font:400 19px var(--sans);color:var(--grey);margin-top:2px}
+.track{position:absolute;left:340px;top:18px;height:34px;width:1000px;border:1px dashed #b9c3bd}
+.fill{position:absolute;left:0;top:0;height:100%}
+.bar-row .val{position:absolute;left:1360px;top:12px;font:400 24px var(--mono);width:300px;white-space:nowrap}
+.bar-row .val small{font:400 19px var(--sans);color:var(--grey)}
+
+.pill{display:inline-block;font:500 22px var(--sans);padding:8px 16px;border-radius:2px}
+.dlist{font:400 26px/1.5 var(--sans)}
+.dlist li{margin-bottom:12px}
+
+/* Notes drawer */
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:36vh;overflow:auto;background:rgba(245,242,235,.97);color:var(--navy);border-top:1px solid var(--border);padding:22px 5vw 26px;display:none;z-index:20;box-shadow:0 -8px 24px rgba(0,0,0,.18)}
+#notes.open{display:block}
+#notes .ar{font:400 26px/1.9 var(--arabic);direction:rtl;text-align:right}
+#notes .hint{font:400 16px var(--sans);color:var(--grey);margin-bottom:8px}
+
+/* Controls */
+#progress{position:fixed;left:0;top:0;height:4px;background:var(--amber);width:0;transition:width .4s ease;z-index:30}
+#ui{position:fixed;right:14px;bottom:12px;display:flex;gap:8px;align-items:center;z-index:25;font:400 15px var(--sans);color:var(--ivory)}
+#ui button{background:rgba(16,42,67,.85);color:var(--ivory);border:1px solid #3c5a6e;font:500 15px var(--sans);padding:8px 13px;cursor:pointer}
+#ui button:hover{border-color:var(--amber)}
+#ui button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+#count{font:400 16px var(--mono);padding:0 6px;color:var(--ivory)}
+#help{position:fixed;left:14px;bottom:12px;font:400 14px var(--sans);color:var(--mist);z-index:25}
+
+@media (prefers-reduced-motion: reduce){
+  .slide,#progress{transition:none !important}
+}
+
+/* ===== v2 dynamic layer ===== */
+.slide{transform:scale(1.012);transition:opacity .7s ease,visibility .7s,transform 1s cubic-bezier(.2,.7,.2,1)}
+.slide.is-active{transform:none}
+.frag{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.frag.in{opacity:1;transform:none}
+.eq .frag{transform:none;transition:opacity .6s ease}
+.grow{transform:scaleX(0);transform-origin:left center;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.grow.in{transform:scaleX(1)}
+.growy{transform:scaleY(0);transform-origin:center bottom;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+.growy.in{transform:scaleY(1)}
+#scen6>div{transition:transform .4s ease}
+#scen6>div:hover{transform:translateY(-8px)}
+.dark .net .wh.open{animation:pulse 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.dark .net .flowdot{fill:#F5B94F;opacity:.9}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@media (prefers-reduced-motion: reduce){
+  .slide,.frag,.grow,.growy,#scen6>div,.dark .net .wh.open{transition:none !important;animation:none !important;transform:none !important}
+  .frag{opacity:1}
+}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+<div class="stage" id="stage">
+
+<!-- 01 COVER -->
+<section class="slide dark" aria-label="Slide 1">
+  <p class="kicker">Operations Research project · Group 19</p>
+  <h1 class="h1" style="font-size:92px;width:780px">Egypt Relief Planning</h1>
+  <p class="sub" style="top:470px">A two-stage mixed-integer linear programming (MILP) model</p>
+  <ul style="position:absolute;left:130px;top:620px;width:720px;list-style:none;color:var(--ivory)">
+    <li class="tick">Planning where to open relief warehouses</li>
+    <li class="tick">Deciding how many kits to pre-position</li>
+    <li class="tick">Testing the network under five disaster scenarios</li>
+  </ul>
+  <svg class="net" data-net="cover" viewBox="0 0 1000 680" style="left:1010px;top:260px;width:800px;height:544px"></svg>
+  <p class="foot" style="left:130px">Schematic layout, not to geographic scale. Amber = open warehouse; dashed = closed. Moving dots are illustrative, not the model’s shipment plan.</p>
+</section>
+
+<!-- 02 PLANNING CHALLENGE -->
+<section class="slide" aria-label="Slide 2">
+  <p class="kicker">Problem</p>
+  <h2 class="h2">The Planning Challenge</h2>
+  <div class="pnode frag" style="left:130px;border-top-color:var(--navy)"><h3>Candidate warehouses</h3><p>Five sites with set capacity and opening cost</p></div>
+  <svg style="position:absolute;left:575px;top:410px" width="170" height="60"><line x1="0" y1="30" x2="150" y2="30" stroke="#142B3B" stroke-width="2"/><polygon points="150,22 170,30 150,38" fill="#142B3B"/></svg>
+  <div class="pnode frag" style="left:760px;border-top-color:var(--slate)"><h3>Road network</h3><p>Travel times that can lengthen or fail during a disaster</p></div>
+  <svg style="position:absolute;left:1205px;top:410px" width="170" height="60"><line x1="0" y1="30" x2="150" y2="30" stroke="#142B3B" stroke-width="2"/><polygon points="150,22 170,30 150,38" fill="#142B3B"/></svg>
+  <div class="pnode frag" style="left:1390px;border-top-color:var(--teal)"><h3>27 demand zones</h3><p>Governorate-level relief demand, D01 to D27</p></div>
+  <span class="warn" style="left:860px;top:300px;background:var(--terra)">Road disruption risk</span>
+  <span class="warn" style="left:1420px;top:560px;background:var(--amber)">Demand surge risk</span>
+  <ul style="position:absolute;left:130px;top:640px;width:1660px;columns:2;column-gap:90px;list-style:none" class="dlist" data-frag>
+    <li class="tick">Disasters can create sudden relief demand across multiple governorates.</li>
+    <li class="tick">Supplies must be positioned before the affected locations and severity are known.</li>
+    <li class="tick">Warehouse capacity, preparation budget and road travel times are limited.</li>
+    <li class="tick">Planning horizon: the first 72 hours after an event.</li>
+  </ul>
+  <p class="lede" style="left:130px;top:905px;font-size:30px;font-family:var(--serif);font-style:italic;width:1660px">The trade-off: preparedness cost vs. delivery performance vs. unmet demand.</p>
+</section>
+
+<!-- 03 STUDY SCOPE -->
+<section class="slide" aria-label="Slide 3">
+  <p class="kicker">Study scope</p>
+  <h2 class="h2">Study Scope & Relief Network</h2>
+  <svg class="net" data-net="scope" viewBox="0 0 1000 680" style="left:90px;top:250px;width:1000px;height:680px"></svg>
+  <div style="position:absolute;left:1180px;top:270px;width:610px">
+    <p style="font:600 96px/1 var(--serif)">27 <span style="font:400 32px var(--sans);color:var(--grey)">demand zones (D01–D27)</span></p>
+    <p style="font:600 96px/1 var(--serif);margin-top:24px">5 <span style="font:400 32px var(--sans);color:var(--grey)">candidate warehouses (W1–W5)</span></p>
+    <p class="body" style="margin-top:30px">Potential shipment links: 5 × 27 = <b style="font-family:var(--mono);font-weight:500">135</b> warehouse-to-zone arcs.</p>
+    <p class="body" style="margin-top:20px;color:#3d4a53;font-size:24px">The geographic package lists 42 nodes: 27 demand zones, 5 warehouses, 6 hospitals and 4 incident origins. Hospitals and incident origins are context only.</p>
+    <p class="body" style="margin-top:20px;font-size:24px">Road matrices are directional: warehouse → demand zone (W → D).</p>
+    <p class="lbl" style="margin-top:30px;font-size:21px;line-height:1.6">W1 6th of October City · W2 Borg El Arab · W3 Assiut · W4 Aswan · W5 Ismailia</p>
+  </div>
+  <p class="foot">Schematic layout, not to geographic scale. The Folium "before optimization" map is pending from the map owners.</p>
+</section>
+
+<!-- 04 DATA PIPELINE -->
+<section class="slide" aria-label="Slide 4">
+  <p class="kicker">Data</p>
+  <h2 class="h2">Data Pipeline: Sources & Assumptions</h2>
+  <div style="position:absolute;left:130px;top:330px;width:800px">
+    <p class="lbl" style="color:var(--slate);font-size:24px;margin-bottom:16px"><span class="sw" style="background:var(--slate)"></span>Observed source data</p>
+    <ul class="dlist" data-frag style="list-style:none;border-top:2px solid var(--slate);padding-top:22px">
+      <li class="tick">Population: CAPMAS 2023 governorate estimates, accessed through CityPopulation.de.</li>
+      <li class="tick">Hazard exposure: ThinkHazard! ratings across 11 hazard types, converted to an equal-weight risk score.</li>
+      <li class="tick">Geocoding and geographic reference: OpenStreetMap / Nominatim.</li>
+      <li class="tick">Road distance and free-flow driving time: OSRM.</li>
+    </ul>
+  </div>
+  <div style="position:absolute;left:1000px;top:330px;width:790px">
+    <p class="lbl" style="color:#9a6b1e;font-size:24px;margin-bottom:16px"><span class="sw" style="background:var(--amber)"></span>Project assumptions</p>
+    <ul class="dlist" data-frag style="list-style:none;border-top:2px solid var(--amber);padding-top:22px">
+      <li class="tick">Demand: 10% of each governorate population is affected, then redistributed by the hazard-risk score.</li>
+      <li class="tick">Warehouse costs and capacities, the EGP 100M budget, and scenario probabilities.</li>
+    </ul>
+  </div>
+  <div style="position:absolute;left:130px;top:800px;width:1660px;height:120px">
+    <svg width="1660" height="120" viewBox="0 0 1660 120" style="position:absolute;left:0;top:0">
+      <g font-family="IBM Plex Sans, sans-serif" font-size="25">
+        <polygon points="0,20 500,20 530,60 500,100 0,100" fill="#246B8A" opacity=".12"/>
+        <text x="30" y="58" fill="#142B3B">CAPMAS + ThinkHazard</text>
+        <text x="30" y="88" fill="#6B7780" font-size="21">→ risk-adjusted demand</text>
+        <polygon points="560,20 1060,20 1090,60 1060,100 560,100 590,60" fill="#2E8F83" opacity=".14"/>
+        <text x="590" y="58" fill="#142B3B">OSM/Nominatim + OSRM</text>
+        <text x="590" y="88" fill="#6B7780" font-size="21">→ network matrices</text>
+        <polygon points="1120,20 1660,20 1630,60 1660,100 1120,100 1150,60" fill="#142B3B" opacity=".08"/>
+        <text x="1150" y="58" fill="#142B3B">Excel → Python/pandas</text>
+        <text x="1150" y="88" fill="#6B7780" font-size="21">→ MILP</text>
+      </g>
+    </svg>
+  </div>
+  <p class="foot">Observed source values are as reported in the project data package. Assumptions are planning choices, not measured statistics.</p>
+</section>
+
+<!-- 05 DEMAND MODEL -->
+<section class="slide" aria-label="Slide 5">
+  <p class="kicker">Demand model</p>
+  <h2 class="h2">Demand Model & Relief-Kit Definition</h2>
+  <div style="position:absolute;left:130px;top:330px;width:900px">
+    <p class="body" style="font-size:32px;margin-bottom:34px">1 kit = support for 1 person for 3 days.</p>
+    <div style="display:flex;gap:40px">
+      <div style="width:270px">
+        <svg width="150" height="130" viewBox="0 0 150 130"><rect x="20" y="30" width="110" height="90" fill="none" stroke="#142B3B" stroke-width="3"/><line x1="20" y1="60" x2="130" y2="60" stroke="#142B3B" stroke-width="2"/><text x="75" y="52" text-anchor="middle" font-size="17" font-family="IBM Plex Mono" fill="#142B3B">food</text></svg>
+        <p style="font:600 30px var(--serif);margin-top:8px">1.5 kg</p><p class="lbl" style="font-size:24px;color:#3d4a53">Food</p>
+      </div>
+      <div style="width:270px">
+        <svg width="150" height="130" viewBox="0 0 150 130"><path d="M75 12 C 100 52, 118 74, 118 92 A43 43 0 0 1 32 92 C32 74, 50 52, 75 12 Z" fill="#246B8A" opacity=".85"/></svg>
+        <p style="font:600 30px var(--serif);margin-top:8px">9 litres</p><p class="lbl" style="font-size:24px;color:#3d4a53">Drinking water</p>
+      </div>
+      <div style="width:270px">
+        <svg width="150" height="130" viewBox="0 0 150 130"><polygon points="75,14 136,116 14,116" fill="none" stroke="#2E8F83" stroke-width="3"/><line x1="75" y1="14" x2="75" y2="116" stroke="#2E8F83" stroke-width="2"/><line x1="75" y1="14" x2="110" y2="116" stroke="#2E8F83" stroke-width="2" opacity=".5"/></svg>
+        <p style="font:600 30px var(--serif);margin-top:8px">1/5 tent</p><p class="lbl" style="font-size:24px;color:#3d4a53">Temporary shelter</p>
+      </div>
+    </div>
+    <p class="body" style="margin-top:40px;font-size:26px">Estimated kit weight: <span class="mono">15.5 kg</span>. Estimated volume: <span class="mono">0.02 m³</span>.</p>
+  </div>
+  <div style="position:absolute;left:1140px;top:330px;width:650px;border-left:1px solid var(--border);padding-left:60px">
+    <p class="lbl">Baseline demand (S1)</p>
+    <p style="font:600 150px/1 var(--serif);margin-top:8px">10.52M</p>
+    <p class="mono" style="font-size:24px;color:var(--grey)">10,517,408 kits</p>
+    <p class="lbl" style="margin-top:56px">Probability-weighted expected demand</p>
+    <p style="font:600 150px/1 var(--serif);margin-top:8px;color:var(--slate)">11.32M</p>
+    <p class="mono" style="font-size:24px;color:var(--grey)">11,322,160.79 kits</p>
+  </div>
+  <p class="foot"><b style="color:var(--navy);font-weight:500">Water limitation:</b> the 9 litres represent drinking water only (3 L per person per day), not the full water requirement for all uses.</p>
+</section>
+
+<!-- 06 FIVE SCENARIOS -->
+<section class="slide" aria-label="Slide 6">
+  <p class="kicker">Scenarios</p>
+  <h2 class="h2">Five Disaster Scenarios</h2>
+  <div style="position:absolute;left:130px;top:330px;width:1660px;height:44px;display:flex;overflow:hidden">
+    <div style="width:45%;background:var(--navy)"></div>
+    <div style="width:25%;background:var(--amber)"></div>
+    <div style="width:15%;background:var(--slate)"></div>
+    <div style="width:10%;background:var(--teal)"></div>
+    <div style="width:5%;background:var(--terra)"></div>
+  </div>
+  <p class="lbl" style="left:130px;top:388px">Scenario probabilities: 45% · 25% · 15% · 10% · 5%</p>
+  <div id="scen6" style="position:absolute;left:130px;top:460px;width:1660px;display:grid;grid-template-columns:repeat(5,1fr);column-gap:40px">
+    <div style="border-top:8px solid var(--navy);padding-top:24px"><p class="lbl">S1</p><p style="font:600 28px/1.25 var(--serif);margin:8px 0 22px">Normal conditions</p><p style="font:600 84px/1 var(--serif)">45<span style="font-size:36px">%</span></p><p class="body" style="font-size:24px;margin-top:26px">Demand <span class="mono">×1.0</span><br>Travel time <span class="mono">×1.0</span></p></div>
+    <div style="border-top:8px solid var(--amber);padding-top:24px"><p class="lbl">S2</p><p style="font:600 28px/1.25 var(--serif);margin:8px 0 22px">High demand surge</p><p style="font:600 84px/1 var(--serif)">25<span style="font-size:36px">%</span></p><p class="body" style="font-size:24px;margin-top:26px">Demand <span class="mono">×1.3</span> in 6 zones<br>Travel time <span class="mono">×1.0</span></p></div>
+    <div style="border-top:8px solid var(--slate);padding-top:24px"><p class="lbl">S3</p><p style="font:600 28px/1.25 var(--serif);margin:8px 0 22px">Road / corridor disruption</p><p style="font:600 84px/1 var(--serif)">15<span style="font-size:36px">%</span></p><p class="body" style="font-size:24px;margin-top:26px">Demand <span class="mono">×1.0</span><br>Travel time <span class="mono">×1.4</span></p></div>
+    <div style="border-top:8px solid var(--teal);padding-top:24px"><p class="lbl">S4</p><p style="font:600 28px/1.25 var(--serif);margin:8px 0 22px">River / urban flood</p><p style="font:600 84px/1 var(--serif)">10<span style="font-size:36px">%</span></p><p class="body" style="font-size:24px;margin-top:26px">Demand <span class="mono">×1.5</span> in 10 zones<br>Travel time <span class="mono">×1.25</span></p></div>
+    <div style="border-top:8px solid var(--terra);padding-top:24px"><p class="lbl">S5</p><p style="font:600 28px/1.25 var(--serif);margin:8px 0 22px">Compound seismic / wildfire / heat</p><p style="font:600 84px/1 var(--serif)">5<span style="font-size:36px">%</span></p><p class="body" style="font-size:24px;margin-top:26px">Demand <span class="mono">×1.4</span> in 18 zones<br>Travel time <span class="mono">×1.2</span></p></div>
+  </div>
+  <p class="foot">Scenario probabilities are planning assumptions, not empirically estimated national disaster frequencies.</p>
+</section>
+
+<!-- 07 TWO-STAGE -->
+<section class="slide" aria-label="Slide 7">
+  <p class="kicker">Model structure</p>
+  <h2 class="h2">Two-Stage MILP: Decisions Before and After the Disaster</h2>
+  <div class="frag" style="position:absolute;left:130px;top:360px;width:760px;border-top:6px solid var(--navy);padding-top:28px">
+    <p class="lbl">Stage 1 · before a scenario is known</p>
+    <p style="font:600 44px/1.2 var(--serif);margin:14px 0 26px">Choose warehouses and stock</p>
+    <p class="body" style="font-size:26px">Which warehouses to open <span class="mono">y<sub>w</sub></span> (binary), and how many kits to pre-position <span class="mono">q<sub>w</sub></span>.</p>
+  </div>
+  <div style="position:absolute;left:955px;top:350px;width:2px;height:320px;background:var(--amber)"></div>
+  <p class="warn" style="left:900px;top:310px;background:var(--amber);font-size:21px">Scenario s is observed</p>
+  <div class="frag" style="position:absolute;left:1030px;top:360px;width:760px;border-top:6px solid var(--slate);padding-top:28px">
+    <p class="lbl">Stage 2 · after scenario s is observed</p>
+    <p style="font:600 44px/1.2 var(--serif);margin:14px 0 26px">Allocate shipments</p>
+    <p class="body" style="font-size:26px">Shipments from each warehouse to each zone <span class="mono">x<sub>wds</sub></span>, unmet kits <span class="mono">u<sub>ds</sub></span>, late kits <span class="mono">ℓ<sub>ds</sub></span> and remaining stock <span class="mono">r<sub>ws</sub></span>.</p>
+  </div>
+  <div style="position:absolute;left:130px;top:700px;width:1660px;border:1px solid var(--border);background:var(--white);padding:30px 40px;display:flex;justify-content:space-between;align-items:center">
+    <p class="body" style="font-size:28px">The same opening and stock decisions must work across all five scenarios.</p>
+    <p class="mono" style="font-size:24px;color:var(--grey);white-space:nowrap">980 decision variables (5 binary) · 302 core constraints</p>
+  </div>
+  <p class="foot">Variable names follow Model_MILP_Team2. Shipments, unmet and late kits are continuous, so model quantities can be fractional.</p>
+</section>
+
+<!-- 08 OBJECTIVE -->
+<section class="slide" aria-label="Slide 8">
+  <p class="kicker">Formulation</p>
+  <h2 class="h2">Objective Function & Core Constraints</h2>
+  <div style="position:absolute;left:130px;top:320px;width:1660px;background:var(--white);border:1px solid var(--border);padding:34px 44px">
+    <p class="eq"><i>Z</i> = <span class="t1 frag">Σ<sub>w</sub> f<sub>w</sub> y<sub>w</sub></span> + <span class="t1 frag">H Σ<sub>w</sub> h<sub>w</sub> q<sub>w</sub></span> + Σ<sub>s</sub> π<sub>s</sub> [ <span class="t2 frag">κ Σ<sub>w,d</sub> dist<sub>wd</sub> x<sub>wds</sub></span> + <span class="t4 frag">p Σ<sub>d</sub> u<sub>ds</sub></span> + <span class="t5 frag">λ Σ<sub>d</sub> ℓ<sub>ds</sub></span> ]</p>
+    <p class="lbl" style="margin-top:14px;font-size:22px">
+      <span class="sw" style="background:var(--navy)"></span>Opening (O1) and 12-month storage (O2)
+      &nbsp;&nbsp;<span class="sw" style="background:var(--slate)"></span>Transport (O3)
+      &nbsp;&nbsp;<span class="sw" style="background:var(--terra)"></span>Unmet-demand penalty (O4)
+      &nbsp;&nbsp;<span class="sw" style="background:#b07d26"></span>Late-delivery penalty (O5)</p>
+  </div>
+  <div style="position:absolute;left:130px;top:620px;width:1000px">
+    <p class="lbl" style="margin-bottom:14px">Core constraints</p>
+    <ul class="dlist" data-frag style="list-style:none">
+      <li class="tick">Demand balance: shipped kits + unmet kits = scenario demand.</li>
+      <li class="tick">Warehouse flow: shipments + remaining stock = pre-positioned stock.</li>
+      <li class="tick">Capacity link: a closed warehouse holds no stock; stock cannot exceed capacity.</li>
+      <li class="tick">Facility budget: opening + 12-month storage ≤ EGP 100,000,000.</li>
+    </ul>
+  </div>
+  <div style="position:absolute;left:1220px;top:620px;width:570px">
+    <p class="lbl" style="margin-bottom:14px">Parameters</p>
+    <table style="border-collapse:collapse;font:400 24px var(--mono);width:100%">
+      <tr style="border-bottom:1px solid var(--border)"><td style="padding:10px 0"><i class="m">κ</i></td><td>0.02</td><td style="color:var(--grey);font-family:var(--sans);font-size:21px">EGP per kit-km</td></tr>
+      <tr style="border-bottom:1px solid var(--border)"><td style="padding:10px 0"><i class="m">p</i></td><td>200</td><td style="color:var(--grey);font-family:var(--sans);font-size:21px">EGP per unmet kit</td></tr>
+      <tr style="border-bottom:1px solid var(--border)"><td style="padding:10px 0"><i class="m">λ</i></td><td>50</td><td style="color:var(--grey);font-family:var(--sans);font-size:21px">EGP per late kit</td></tr>
+      <tr><td style="padding:10px 0">T<sub>max</sub></td><td>180</td><td style="color:var(--grey);font-family:var(--sans);font-size:21px">minutes, soft limit</td></tr>
+    </table>
+  </div>
+  <p class="foot">The 180-minute limit is soft: late deliveries are allowed but penalised.</p>
+</section>
+
+<!-- 09 WAREHOUSE PLAN -->
+<section class="slide" aria-label="Slide 9">
+  <p class="kicker">Result: warehouses</p>
+  <h2 class="h2">Optimal Warehouse & Inventory Plan</h2>
+  <p class="lede" style="left:130px;top:262px;font-size:30px">The MILP opens 4 warehouses: W2, W3, W4 and W5. W1 remains closed.</p>
+  <div class="bar-row" style="top:370px">
+    <div class="lab">W1 · 6 October City<small>Closed</small></div>
+    <div class="track" title="Capacity implied from the 3,000,000 network total"><div class="fill" style="width:0"></div></div>
+    <div class="val">0 <small>kits stocked</small></div>
+  </div>
+  <div class="bar-row" style="top:480px">
+    <div class="lab">W2 · Borg El Arab<small>Open</small></div>
+    <div class="track" style="width:700px" title="700,000 of 700,000 kits, 100%"><div class="fill" style="width:100%;background:var(--teal)"></div></div>
+    <div class="val">700,000 / 700,000 <small>100%</small></div>
+  </div>
+  <div class="bar-row" style="top:590px">
+    <div class="lab">W3 · Assiut<small>Open</small></div>
+    <div class="track" style="width:500px" title="500,000 of 500,000 kits, 100%"><div class="fill" style="width:100%;background:var(--teal)"></div></div>
+    <div class="val">500,000 / 500,000 <small>100%</small></div>
+  </div>
+  <div class="bar-row" style="top:700px">
+    <div class="lab">W4 · Aswan<small>Open</small></div>
+    <div class="track" style="width:300px" title="255,246.91 of 300,000 kits, 85.1%"><div class="fill" style="width:85.08%;background:var(--teal)"></div></div>
+    <div class="val">255,246.91 / 300,000 <small>85.1%</small></div>
+  </div>
+  <div class="bar-row" style="top:810px">
+    <div class="lab">W5 · Ismailia<small>Open</small></div>
+    <div class="track" style="width:500px" title="500,000 of 500,000 kits, 100%"><div class="fill" style="width:100%;background:var(--teal)"></div></div>
+    <div class="val">500,000 / 500,000 <small>100%</small></div>
+  </div>
+  <p class="body" style="left:130px;top:935px;font-size:28px"><b style="font-weight:600">Total pre-positioned stock: <span data-count="1955246.91" data-dec="2">1,955,246.91</span> kits</b> <span class="mono" style="font-size:24px;color:var(--grey)">(65.2% of the 3,000,000-kit network capacity)</span></p>
+  <p class="foot">Bars share one scale (1,000,000 kits = full track). Dashed track is capacity. The W1 capacity is not listed separately in the source; the outline reflects the 3,000,000 total.</p>
+</section>
+
+<!-- 10 COST BREAKDOWN -->
+<section class="slide" aria-label="Slide 10">
+  <p class="kicker">Result: cost</p>
+  <h2 class="h2">Where Does the Expected Cost Go?</h2>
+  <p style="position:absolute;left:130px;top:250px;font:600 110px/1 var(--serif)">EGP <span data-count="1976.94" data-dec="2">1,976.94</span><span style="font-size:48px;color:var(--grey)"> M</span></p>
+  <p class="lbl" style="left:130px;top:385px;font-size:24px">Expected total cost</p>
+  <div style="position:absolute;left:130px;top:460px;width:1660px">
+    <div style="display:grid;grid-template-columns:330px 1000px 330px;align-items:center;row-gap:0;font:400 24px var(--sans)">
+      <div style="height:70px;display:flex;align-items:center">O1 · Warehouse opening</div>
+      <div style="height:70px;position:relative"><div style="position:absolute;left:0;top:20px;height:30px;width:1.57%;background:var(--navy)"></div></div>
+      <div class="mono" style="text-align:right">31.07M <span style="color:var(--grey)">1.57%</span></div>
+      <div style="height:70px;display:flex;align-items:center">O2 · 12-month storage</div>
+      <div style="height:70px;position:relative"><div style="position:absolute;left:0;top:20px;height:30px;width:3.49%;background:var(--navy)"></div></div>
+      <div class="mono" style="text-align:right">68.93M <span style="color:var(--grey)">3.49%</span></div>
+      <div style="height:70px;display:flex;align-items:center">O3 · Transportation</div>
+      <div style="height:70px;position:relative"><div style="position:absolute;left:0;top:20px;height:30px;width:.11%;min-width:2px;background:var(--slate)"></div></div>
+      <div class="mono" style="text-align:right">2.16M <span style="color:var(--grey)">0.11%</span></div>
+      <div style="height:70px;display:flex;align-items:center;font-weight:600">O4 · Unmet-demand penalty</div>
+      <div style="height:70px;position:relative"><div style="position:absolute;left:0;top:14px;height:42px;width:94.76%;background:var(--terra)" title="94.76% of expected cost"></div></div>
+      <div class="mono" style="text-align:right;font-weight:600">1,873.38M <span style="color:var(--grey);font-weight:400">94.76%</span></div>
+      <div style="height:70px;display:flex;align-items:center">O5 · Late-delivery penalty</div>
+      <div style="height:70px;position:relative"><div style="position:absolute;left:0;top:20px;height:30px;width:.07%;min-width:2px;background:#b07d26"></div></div>
+      <div class="mono" style="text-align:right">1.40M <span style="color:var(--grey)">0.07%</span></div>
+    </div>
+  </div>
+  <p class="body" style="left:130px;top:880px;width:1660px;font-size:28px">The penalty for unmet demand is about 95% of total cost. This reflects a large gap between demand and available stock, not expensive operations or transport.</p>
+  <p class="foot">Opening and storage together use EGP 99,999,999.88 of the EGP 100M facility budget (about 12 piastres left). Figures are deterministic MILP results.</p>
+</section>
+
+<!-- 11 SCENARIO SERVICE -->
+<section class="slide" aria-label="Slide 11">
+  <p class="kicker">Result: scenarios</p>
+  <h2 class="h2">Service Performance Across Scenarios</h2>
+  <div style="position:absolute;left:130px;top:330px;width:1000px;height:520px;border-left:1px solid var(--grey);border-bottom:1px solid var(--grey)" id="colchart">
+    <div style="position:absolute;left:0;right:0;top:0;height:0;border-top:1px dashed var(--border)"></div>
+    <div style="position:absolute;left:0;right:0;top:50%;height:0;border-top:1px dashed var(--border)"></div>
+    <div style="position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-around;padding:0 40px" id="cols">
+      <div class="bar" data-group="scen" data-key="S1" style="width:130px;height:calc(18.59/20*100%);background:var(--navy);position:relative;opacity:.35" title="S1"></div>
+      <div class="bar" data-group="scen" data-key="S2" style="width:130px;height:calc(16.62/20*100%);background:var(--amber);position:relative;opacity:.35"></div>
+      <div class="bar" data-group="scen" data-key="S3" style="width:130px;height:calc(18.59/20*100%);background:var(--slate);position:relative;opacity:.35"></div>
+      <div class="bar" data-group="scen" data-key="S4" style="width:130px;height:calc(14.12/20*100%);background:var(--teal);position:relative;opacity:.35"></div>
+      <div class="bar" data-group="scen" data-key="S5" style="width:130px;height:calc(14.25/20*100%);background:var(--terra);position:relative;opacity:.35"></div>
+    </div>
+  </div>
+  <div style="position:absolute;left:1000px;top:330px;width:0"></div>
+  <div style="position:absolute;left:130px;top:870px;width:1000px;display:flex;justify-content:space-around;font:500 26px var(--sans)">
+    <button class="tab" data-group="scen" data-key="S1" style="width:130px;text-align:center">S1</button>
+    <button class="tab" data-group="scen" data-key="S2" style="width:130px;text-align:center">S2</button>
+    <button class="tab" data-group="scen" data-key="S3" style="width:130px;text-align:center">S3</button>
+    <button class="tab" data-group="scen" data-key="S4" style="width:130px;text-align:center">S4</button>
+    <button class="tab" data-group="scen" data-key="S5" style="width:130px;text-align:center">S5</button>
+  </div>
+  <div style="position:absolute;left:1260px;top:330px;width:530px">
+    <div class="pane is-on" data-group="scen" data-key="S1"><p class="lbl">S1 · Normal conditions · 45%</p><p style="font:600 110px/1 var(--serif);margin:14px 0">18.59<span style="font-size:48px">%</span></p><p class="body" style="font-size:26px">of demand served.</p></div>
+    <div class="pane" data-group="scen" data-key="S2"><p class="lbl">S2 · High demand surge · 25%</p><p style="font:600 110px/1 var(--serif);margin:14px 0">16.62<span style="font-size:48px">%</span></p><p class="body" style="font-size:26px">served after a 30% demand increase in six zones.</p></div>
+    <div class="pane" data-group="scen" data-key="S3"><p class="lbl">S3 · Road disruption · 15%</p><p style="font:600 110px/1 var(--serif);margin:14px 0">18.59<span style="font-size:48px">%</span></p><p class="body" style="font-size:26px">served. Road disruption mainly increases late deliveries.</p></div>
+    <div class="pane" data-group="scen" data-key="S4"><p class="lbl">S4 · River / urban flood · 10%</p><p style="font:600 110px/1 var(--serif);margin:14px 0">14.12<span style="font-size:48px">%</span></p><p class="body" style="font-size:26px">served under the flood scenario.</p></div>
+    <div class="pane" data-group="scen" data-key="S5"><p class="lbl">S5 · Compound event · 5%</p><p style="font:600 110px/1 var(--serif);margin:14px 0">14.25<span style="font-size:48px">%</span></p><p class="body" style="font-size:26px">served under the compound scenario.</p></div>
+  </div>
+  <div style="position:absolute;left:1260px;top:600px;width:530px;border-top:2px solid var(--navy);padding-top:24px">
+    <p class="lbl">Probability-weighted demand coverage</p>
+    <p style="font:600 72px/1 var(--serif);margin:10px 0 22px"><span data-count="17.27" data-dec="2">17.27</span>%</p>
+    <p class="body" style="font-size:24px">Expected unmet demand: <span class="mono">9,366,913.88</span> kits<br>Expected late kits: <span class="mono">27,915.61</span><br>On-time kits: about 17.02% of expected demand</p>
+  </div>
+  <p class="foot">Click a scenario to highlight it. The 17.27% is expected kits served divided by expected demand, so it is weighted by scenario demand volumes. A simple average of the five scenario rates would be about 17.43%.</p>
+</section>
+
+<!-- 12 BASELINE -->
+<section class="slide" aria-label="Slide 12">
+  <p class="kicker">Comparison</p>
+  <h2 class="h2">MILP vs. Nearest-First Baseline</h2>
+  <div style="position:absolute;left:130px;top:300px;width:1660px;display:flex;gap:40px;align-items:center;font:400 24px var(--sans)">
+    <span><span class="sw" style="background:#B8C0C6"></span>Nearest-first heuristic baseline</span>
+    <span><span class="sw" style="background:var(--navy)"></span>MILP (optimal)</span>
+  </div>
+  <div style="position:absolute;left:130px;top:370px;width:1660px">
+    <div style="display:grid;grid-template-columns:380px 880px 400px;row-gap:24px;align-items:center">
+      <div class="lbl" style="font-size:26px;color:var(--navy)">Expected cost (EGP M)</div>
+      <div style="position:relative;height:110px"><div style="position:absolute;left:0;top:0;height:44px;width:97.8%;background:#B8C0C6"></div><div style="position:absolute;left:0;top:56px;height:44px;width:94.1%;background:var(--navy)"></div></div>
+      <div class="mono" style="font-size:24px;line-height:1.5">2,053.90 → 1,976.94<br><span style="color:var(--teal)">−3.75%</span></div>
+      <div class="lbl" style="font-size:26px;color:var(--navy)">Demand coverage (%)</div>
+      <div style="position:relative;height:110px"><div style="position:absolute;left:0;top:0;height:44px;width:69.55%;background:#B8C0C6"></div><div style="position:absolute;left:0;top:56px;height:44px;width:86.35%;background:var(--navy)"></div></div>
+      <div class="mono" style="font-size:24px;line-height:1.5">13.91 → 17.27<br><span style="color:var(--teal)">+3.36 pts</span></div>
+      <div class="lbl" style="font-size:26px;color:var(--navy)">Pre-positioned stock (kits)</div>
+      <div style="position:relative;height:110px"><div style="position:absolute;left:0;top:0;height:44px;width:78.74%;background:#B8C0C6"></div><div style="position:absolute;left:0;top:56px;height:44px;width:97.76%;background:var(--navy)"></div></div>
+      <div class="mono" style="font-size:24px;line-height:1.5">1,574,868 → 1,955,247</div>
+      <div class="lbl" style="font-size:26px;color:var(--navy)">Avg. travel time, shipped kits (min)</div>
+      <div style="position:relative;height:110px"><div style="position:absolute;left:0;top:0;height:44px;width:82.7%;background:#B8C0C6"></div><div style="position:absolute;left:0;top:56px;height:44px;width:56.9%;background:var(--navy)"></div></div>
+      <div class="mono" style="font-size:24px;line-height:1.5">66.17 → 45.48</div>
+    </div>
+  </div>
+  <div style="position:absolute;left:130px;top:905px;width:1660px;font:400 26px/1.5 var(--sans)">
+    The MILP holds about 380,379 more kits in stock and expected unmet kits fall by about the same amount.
+  </div>
+  <p class="foot">Nearest-first is a heuristic baseline, not a second optimal MILP. Each row uses a zero baseline on its own scale. Source: Baseline_Sensitivity_global.xlsx, sheet Baseline_vs_Optimal.</p>
+</section>
+
+<!-- 13 SENSITIVITY -->
+<section class="slide" aria-label="Slide 13">
+  <p class="kicker">Sensitivity</p>
+  <h2 class="h2">Sensitivity Analysis: Budget & Response-Time Limit</h2>
+  <img src="assets/sensitivity-budget-time.jpeg" alt="Two charts: expected cost against response-time limit and against budget, MILP versus baseline" style="position:absolute;left:130px;top:300px;width:1080px;height:auto;border:1px solid var(--border);background:#fff">
+  <div style="position:absolute;left:1280px;top:300px;width:510px">
+    <div class="tabs" role="tablist">
+      <button class="tab is-on" data-group="budget" data-key="80">EGP 80M</button>
+      <button class="tab" data-group="budget" data-key="100">EGP 100M</button>
+      <button class="tab" data-group="budget" data-key="120">EGP 120M</button>
+    </div>
+    <div class="pane is-on" data-group="budget" data-key="80" style="margin-top:30px">
+      <p class="lbl">Open warehouses</p><p class="body" style="font-size:30px;margin-bottom:24px">W2, W3, W4</p>
+      <p class="lbl">Demand coverage</p><p style="font:600 84px/1 var(--serif);margin:8px 0 24px">13.25%</p>
+      <p class="lbl">Expected total cost</p><p class="mono" style="font-size:32px">EGP 2,045.31M</p>
+    </div>
+    <div class="pane" data-group="budget" data-key="100" style="margin-top:30px">
+      <p class="lbl">Open warehouses</p><p class="body" style="font-size:30px;margin-bottom:24px">W2, W3, W4, W5</p>
+      <p class="lbl">Demand coverage</p><p style="font:600 84px/1 var(--serif);margin:8px 0 24px">17.27%</p>
+      <p class="lbl">Expected total cost</p><p class="mono" style="font-size:32px">EGP 1,976.94M</p>
+    </div>
+    <div class="pane" data-group="budget" data-key="120" style="margin-top:30px">
+      <p class="lbl">Open warehouses</p><p class="body" style="font-size:30px;margin-bottom:24px">W1, W3, W4, W5 (W1 replaces W2)</p>
+      <p class="lbl">Demand coverage</p><p style="font:600 84px/1 var(--serif);margin:8px 0 24px">19.71%</p>
+      <p class="lbl">Expected total cost</p><p class="mono" style="font-size:32px">EGP 1,941.17M</p>
+    </div>
+  </div>
+  <p class="body" style="left:130px;top:770px;width:1080px;font-size:26px">Relaxing the soft time threshold from 180 to 300 minutes reduces late kits from about 27,916 to zero. The warehouse plan stays unchanged in this time-limit test.</p>
+  <p class="foot">The 300-minute value is a model test of solver behaviour, not a humanitarian standard. Budget changes are shown with the baseline in the chart.</p>
+</section>
+
+<!-- 14 WHAT-IF -->
+<section class="slide" aria-label="Slide 14">
+  <p class="kicker">What-if analysis</p>
+  <h2 class="h2">What-if Analysis: Demand Surge, Delays & Hub Loss</h2>
+  <div class="tabs" style="position:absolute;left:130px;top:300px;width:1660px">
+    <button class="tab is-on" data-group="whatif" data-key="demand">Demand surge</button>
+    <button class="tab" data-group="whatif" data-key="delay">Road delay</button>
+    <button class="tab" data-group="whatif" data-key="hub">Hub loss</button>
+    <button class="tab" data-group="whatif" data-key="rank">Ranking of all runs</button>
+  </div>
+  <div style="position:absolute;left:130px;top:380px;width:1660px">
+    <div class="pane is-on" data-group="whatif" data-key="demand" style="display:grid;grid-template-columns:1100px 1fr;column-gap:60px">
+      <img src="assets/whatif-demand.png" alt="Cost and demand satisfaction versus S2 demand multiplier" style="width:1100px;height:auto;background:#fff;border:1px solid var(--border)">
+      <div><p class="lbl">S2 demand ×2.0 in six zones</p><p style="font:600 72px/1 var(--serif);margin:10px 0">+7.35%</p><p class="body" style="font-size:26px">Expected cost rises by about EGP 145.3M.</p><p class="lbl" style="margin-top:36px">S2 demand ×2.5</p><p style="font:600 72px/1 var(--serif);margin:10px 0">+12.60%</p><p class="body" style="font-size:26px">Expected cost rises by about EGP 249.0M.</p></div>
+    </div>
+    <div class="pane" data-group="whatif" data-key="delay" style="display:grid;grid-template-columns:1100px 1fr;column-gap:60px">
+      <img src="assets/whatif-road-delay.png" alt="On-time coverage and late kits against road-delay multiplier" style="width:1100px;height:auto;background:#fff;border:1px solid var(--border)">
+      <div><p class="lbl">S3 travel time ×5.0</p><p style="font:600 72px/1 var(--serif);margin:10px 0">+0.45%</p><p class="body" style="font-size:26px">Expected cost rises only slightly, while on-time coverage falls from about 17.0% to 15.5%.</p></div>
+    </div>
+    <div class="pane" data-group="whatif" data-key="hub" style="display:grid;grid-template-columns:1100px 1fr;column-gap:60px">
+      <img src="assets/whatif-hub-loss.png" alt="Cost increase and demand satisfaction when a warehouse is lost" style="width:1100px;height:auto;background:#fff;border:1px solid var(--border)">
+      <div><p class="lbl">W2 Borg El Arab cut off</p><p style="font:600 72px/1 var(--serif);margin:10px 0">+1.06%</p><p class="body" style="font-size:26px">About EGP 20.9M more expected cost. 700,000 kits become unavailable for dispatch.</p><p class="body mono" style="font-size:24px;margin-top:30px;line-height:1.7">W5 +0.54% · W3 +0.17% · W4 +0.11%</p></div>
+    </div>
+    <div class="pane" data-group="whatif" data-key="rank" style="display:grid;grid-template-columns:1100px 1fr;column-gap:60px">
+      <img src="assets/whatif-ranking.png" alt="All what-if runs ranked by cost impact" style="width:1100px;height:auto;background:#fff;border:1px solid var(--border)">
+      <div><p class="lbl">Single route closure</p><p style="font:600 72px/1 var(--serif);margin:10px 0">≤ 0.04%</p><p class="body" style="font-size:26px">Increase in expected cost in the tested cases. Demand surges matter more than travel-time changes.</p></div>
+    </div>
+  </div>
+  <p class="foot">Deterministic what-if runs use the GLOBAL route rule: scenario travel-time multipliers apply to all arcs.</p>
+</section>
+
+<!-- 15 MONTE CARLO -->
+<section class="slide dark" aria-label="Slide 15">
+  <p class="kicker">Stress test · Monte Carlo</p>
+  <h2 class="h2" style="font-size:60px;color:var(--ivory)">Monte Carlo Stress Test: 1,000 Runs</h2>
+  <div style="position:absolute;left:130px;top:300px;width:560px">
+    <p class="mono" style="font-size:24px;color:var(--mist)">1,000 runs · random seed 42</p>
+    <p class="lbl" style="margin-top:34px">Mean total cost</p><p style="font:600 64px/1 var(--serif);margin:6px 0 4px">EGP <span data-count="2031.47" data-dec="2">2,031.47</span>M</p>
+    <p class="lbl" style="margin-top:22px">Median total cost</p><p class="mono" style="font-size:30px;margin-top:6px">EGP 1,918.74M</p>
+    <p class="lbl" style="margin-top:22px">5th–95th percentile</p><p class="mono" style="font-size:30px;margin-top:6px">EGP 1,799.23M – 2,591.92M</p>
+    <p class="lbl" style="margin-top:22px">Mean demand coverage</p><p class="mono" style="font-size:30px;margin-top:6px">17.48%</p>
+    <p class="lbl" style="margin-top:22px">On-time among shipped kits</p><p class="mono" style="font-size:30px;margin-top:6px">51.13%</p>
+  </div>
+  <div style="position:absolute;left:760px;top:300px;width:1030px">
+    <div class="tabs">
+      <button class="tab is-on" data-group="mc" data-key="dist">Cost and coverage</button>
+      <button class="tab" data-group="mc" data-key="scen">Scenario mean</button>
+      <button class="tab" data-group="mc" data-key="comp">On-time and cost parts</button>
+    </div>
+    <div class="pane is-on" data-group="mc" data-key="dist" style="margin-top:24px"><img src="assets/mc-distributions.jpeg" alt="Histograms of Monte Carlo total cost and demand coverage" style="width:100%;height:auto;background:#fff"></div>
+    <div class="pane" data-group="mc" data-key="scen" style="margin-top:24px"><img src="assets/mc-scenarios.jpeg" alt="Monte Carlo mean cost and coverage by scenario" style="width:100%;height:auto;background:#fff"></div>
+    <div class="pane" data-group="mc" data-key="comp" style="margin-top:24px"><img src="assets/mc-ontime-components.jpeg" alt="On-time rate by scenario and mean cost components on log scale" style="width:100%;height:auto;background:#fff"></div>
+  </div>
+  <div style="position:absolute;left:130px;top:855px;width:1660px;border-left:4px solid var(--amber);padding:6px 0 6px 26px">
+    <p style="font:600 34px/1.3 var(--serif)">Heuristic stress test, not a second MILP optimum.</p>
+    <p class="body" style="font-size:24px;color:#d6e0e7;margin-top:8px">First-stage warehouse and stock decisions stay fixed. Dispatch uses the TEAM2 route rule and nearest-first logic; the MILP is not re-solved in each run. Demand shocks: 10% CV (clipped 0.70–1.40). Travel-time shocks: 12% (clipped 0.75–1.50).</p>
+  </div>
+  <p class="foot">On-time rate here = on-time kits ÷ shipped kits. The deterministic on-time figure (about 17.02%) divides by total expected demand, so the two KPIs are not comparable.</p>
+</section>
+
+<!-- 16 HUMAN IMPACT -->
+<section class="slide" aria-label="Slide 16">
+  <p class="kicker">Human impact</p>
+  <h2 class="h2">Human Impact, Equity & Model Limitations</h2>
+  <div style="position:absolute;left:130px;top:300px;width:800px">
+    <p style="font:600 150px/1 var(--serif);color:var(--terra)"><span data-count="17.27" data-dec="2">17.27</span>%</p>
+    <p class="body" style="font-size:28px;margin-top:10px">of expected demand covered. About 11.32M kits expected; 1.96M kits pre-positioned.</p>
+    <ul class="dlist" data-frag style="list-style:none;margin-top:40px">
+      <li class="tick">The solution minimises cost. It has no minimum service level or equity weight per governorate, so it is not an equitable allocation.</li>
+      <li class="tick">In S1, Cairo (D01), Giza (D02), Qalyubia (D03) and Sohag (D19) receive zero kits in the reported solution. This reflects the objective and constraints, not an assessment of need.</li>
+    </ul>
+  </div>
+  <div style="position:absolute;left:1000px;top:300px;width:790px">
+    <img src="assets/whatif-w2-zones.png" alt="Zones that lose service if Borg El Arab (W2) is cut off" style="width:790px;height:auto;background:#fff;border:1px solid var(--border)">
+    <p class="foot" style="position:static;margin-top:16px;width:790px">Zones that lose service if W2 (Borg El Arab) is cut off.</p>
+  </div>
+  <p class="foot" style="left:130px;bottom:44px;width:1660px">Not modelled: resupply, inter-warehouse transfers, fleet limits, purchase cost of relief items, live congestion and road damage. Kit water is drinking water only; wider water needs may be higher.</p>
+</section>
+
+<!-- 17 CONCLUSION -->
+<section class="slide dark" aria-label="Slide 17">
+  <p class="kicker">Conclusion</p>
+  <h2 class="h2" style="color:var(--ivory)">Conclusion & Recommendations</h2>
+  <div style="position:absolute;left:130px;top:330px;width:760px">
+    <p class="lbl" style="color:var(--amber)">Better than the baseline</p>
+    <p class="body" style="font-size:28px;margin:8px 0 40px">Expected cost falls 3.75% and demand coverage rises 3.36 points against the nearest-first baseline.</p>
+    <p class="lbl" style="color:var(--terra)">A coverage gap remains</p>
+    <p class="body" style="font-size:28px;margin:8px 0 40px">Resources are far below demand. Unmet-demand penalty dominates the expected cost.</p>
+    <p class="lbl" style="color:var(--mist)">Resilience and equity must improve</p>
+    <p class="body" style="font-size:28px;margin:8px 0 0">W2 is the most sensitive facility, and the model sets no minimum coverage per governorate.</p>
+  </div>
+  <div style="position:absolute;left:1000px;top:330px;width:790px;border-left:1px solid #2c4658;padding-left:56px">
+    <p class="lbl">Recommendations</p>
+    <ul class="dlist" style="list-style:none;margin-top:14px;color:var(--ivory)">
+      <li class="tick">Standardise the GLOBAL vs. TEAM2 route rule and regenerate all outputs.</li>
+      <li class="tick">Calibrate warehouse costs, capacities, budget and penalties before operational use.</li>
+      <li class="tick">Add equity constraints or governorate-level minimum coverage targets.</li>
+      <li class="tick">Protect W2 through backup stock, alternative routes or contingency capacity.</li>
+      <li class="tick">Extend the model to replenishment, transfers, fleet limits, traffic and road damage.</li>
+    </ul>
+  </div>
+  <p style="position:absolute;left:130px;top:880px;width:1660px;font:italic 400 44px/1.3 var(--serif);color:var(--ivory)">Optimise not only cost, but also who receives relief and how reliably.</p>
+</section>
+
+<!-- 18 THANK YOU -->
+<section class="slide" aria-label="Slide 18">
+  <svg class="net" data-net="closing" viewBox="0 0 1000 680" style="left:960px;top:200px;width:880px;height:598px;opacity:.55"></svg>
+  <p class="kicker">Group 19 · Operations Research project</p>
+  <h1 class="h1" style="top:360px;font-size:120px;width:1000px">Questions & Discussion</h1>
+  <p class="sub" style="color:var(--grey);top:620px;font-size:32px">Disaster Relief Pre-positioning (MILP)</p>
+</section>
+
+<!-- 19 REFERENCES -->
+<section class="slide" aria-label="References">
+  <p class="kicker">Appendix</p>
+  <h2 class="h2" style="font-size:56px">References and Source Notes</h2>
+  <div style="position:absolute;left:130px;top:280px;width:800px;font:400 21px/1.5 var(--sans)">
+    <p class="lbl" style="margin-bottom:10px">References</p>
+    <ol style="padding-left:28px">
+      <li>CAPMAS population estimates for Egypt, accessed through CityPopulation.de (2023 estimates).</li>
+      <li>World Bank / GFDRR, ThinkHazard! qualitative hazard ratings.</li>
+      <li>OpenStreetMap contributors; OpenStreetMap Foundation, Nominatim Search API.</li>
+      <li>Project OSRM, public driving table API: road distance and free-flow travel time.</li>
+      <li>Group 19, DisasterRelief_DataPackage.xlsx, version 1.2, 29 November 2026.</li>
+      <li>Group 19, Model_MILP_Team2.docx: mathematical formulation and constraints.</li>
+      <li>Group 19, README.md and Results_Tables_Fahd.xlsx: Python implementation and deterministic results.</li>
+      <li>Group 19, Scenario_Results_Summary_Abram (1).docx: what-if experiments.</li>
+      <li>Group 19, Monte_Carlo_Results_Amr.xlsx: 1,000-run Monte Carlo output (seed 42).</li>
+    </ol>
+  </div>
+  <div style="position:absolute;left:1000px;top:280px;width:790px;font:400 21px/1.5 var(--sans);border-left:1px solid var(--border);padding-left:50px">
+    <p class="lbl" style="margin-bottom:10px">Source consistency notes</p>
+    <ul style="padding-left:0;list-style:none">
+      <li style="margin-bottom:12px"><b style="font-weight:600">Route rule:</b> deterministic MILP and what-if results use GLOBAL. Monte Carlo uses TEAM2. Keep them separate unless all outputs are rerun under one rule.</li>
+      <li style="margin-bottom:12px"><b style="font-weight:600">Monte Carlo:</b> fixes the first-stage plan and uses nearest-first dispatch. Its mean cost is not a second MILP optimum.</li>
+      <li style="margin-bottom:12px"><b style="font-weight:600">Assumptions:</b> the 10% affected share, warehouse costs and capacities, the EGP 100M budget, scenario probabilities and multipliers are planning assumptions.</li>
+      <li style="margin-bottom:12px"><b style="font-weight:600">Water:</b> 9 L per kit is drinking water for 3 days, not the full water requirement for all uses.</li>
+      <li style="margin-bottom:12px"><b style="font-weight:600">Maps:</b> no exported Folium maps were in the supplied package. Map-dependent visuals are schematic until they are supplied.</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+</div>
+
+<div id="progress"></div>
+<div id="help">← → navigate · N notes · F fullscreen</div>
+<div id="ui">
+  <button id="prev" aria-label="Previous slide">‹ Prev</button>
+  <span id="count">01 / 19</span>
+  <button id="next" aria-label="Next slide">Next ›</button>
+  <button id="notesBtn" aria-label="Toggle presenter notes">Notes</button>
+  <button id="fsBtn" aria-label="Toggle fullscreen">Fullscreen</button>
+</div>
+<div id="notes" aria-live="polite"><p class="hint">Presenter notes (Egyptian Arabic)</p><div class="ar" id="notesText"></div></div>
+
+<script>
+(function(){
+  /* ---------- Network schematic generator ---------- */
+  var NS='http://www.w3.org/2000/svg';
+  function el(parent,tag,attrs,text){
+    var e=document.createElementNS(NS,tag);
+    for(var k in attrs){e.setAttribute(k,attrs[k]);}
+    if(text!==undefined){e.textContent=text;}
+    parent.appendChild(e); return e;
+  }
+  var WH=[
+    {id:'W1',name:'6 October City',open:false,y:120},
+    {id:'W2',name:'Borg El Arab',open:true,y:230},
+    {id:'W3',name:'Assiut',open:true,y:340},
+    {id:'W4',name:'Aswan',open:true,y:450},
+    {id:'W5',name:'Ismailia',open:true,y:560}
+  ];
+  var WX=330;
+  var D=[];
+  for(var r=0;r<3;r++){for(var c=0;c<9;c++){
+    var n=r*9+c+1;
+    D.push({id:'D'+(n<10?'0':'')+n,x:600+c*44,y:150+r*190});
+  }}
+  function drawNet(svg,opts){
+    while(svg.firstChild){svg.removeChild(svg.firstChild);}
+    var g=el(svg,'g',{});
+    WH.forEach(function(w){
+      D.forEach(function(d){
+        el(g,'line',{x1:WX,y1:w.y,x2:d.x,y2:d.y,class:'link'+(w.open?'':' closed')});
+      });
+    });
+    D.forEach(function(d){
+      el(g,'circle',{cx:d.x,cy:d.y,r:opts.dr||5,class:'zone'});
+      if(opts.dlabels){el(g,'text',{x:d.x,y:d.y+22,'text-anchor':'middle',class:'dtxt'},d.id);}
+    });
+    WH.forEach(function(w){
+      el(g,'circle',{cx:WX,cy:w.y,r:opts.wr||15,class:'wh '+(w.open?'open':'closed')});
+      if(opts.labels){
+        var t=el(g,'text',{x:WX-34,y:w.y-2,'text-anchor':'end',class:'wtxt'},w.id);
+        el(g,'text',{x:WX-34,y:w.y+20,'text-anchor':'end',class:'wsub'},w.name);
+      }
+    });
+    el(g,'text',{x:600,y:110,class:'wsub'},'27 demand zones (D01–D27)');
+  }
+  document.querySelectorAll('svg[data-net]').forEach(function(svg){
+    var k=svg.getAttribute('data-net');
+    if(k==='cover'){drawNet(svg,{labels:true,wr:17,dr:5});}
+    else if(k==='scope'){drawNet(svg,{labels:true,dlabels:true,wr:15,dr:4});}
+    else {drawNet(svg,{labels:false,wr:14,dr:5});}
+  });
+
+  /* ---------- Scaling ---------- */
+  var stage=document.getElementById('stage');
+  function fit(){
+    var s=Math.min(window.innerWidth/1920,window.innerHeight/1080);
+    stage.style.setProperty('--s',s);
+  }
+  window.addEventListener('resize',fit); fit();
+
+  /* ---------- Slides ---------- */
+  var slides=Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total=slides.length;
+  var notesOn=false;
+  var NOTES=[
+"ابدأوا بسؤال بسيط: لو حصلت كارثة ومش معروف هتأثر على أنهي محافظة أو حجم الاحتياج هيكون قد إيه، هنخزن المساعدات فين قبل الكارثة؟ مشروعنا بيستخدم Operations Research وMILP عشان يختار أماكن المخازن وكميات المخزون، وبعدها يختبر قراراتنا تحت سيناريوهات مختلفة في مصر.",
+"المشكلة مش مجرد نقل مساعدات بعد الكارثة. لازم نكون مجهزين المخزون قبل ما نعرف مكان الكارثة. وفي نفس الوقت عندنا ميزانية محدودة، وكل مخزن له تكلفة وسعة، والطريق ممكن يطول أو يتعطل. فالمشروع بيحاول يوازن بين تكلفة التجهيز وبين سرعة الخدمة والطلب اللي مش هنقدر نغطيه.",
+"الدراسة بتمثل مصر من خلال 27 منطقة طلب، منطقة لكل محافظة، وعندنا خمس مواقع محتملة للمخازن: 6 أكتوبر، برج العرب، أسيوط، أسوان، والإسماعيلية. كده عندنا 135 مسار محتمل بين المخازن ومناطق الطلب. مهم كمان إن مصفوفة المسافات والزمن اتجاهية: إحنا بنقرأ من المخزن للمحافظة، مش بنفترض إن الاتجاه العكسي نفس المسافة أو الزمن.",
+"البيانات جاية من مصادر مختلفة. السكان من تقديرات 2023 المنشورة عن CAPMAS، ومستويات المخاطر من ThinkHazard عبر 11 نوع خطر. الإحداثيات من OpenStreetMap وNominatim، والمسافات وأزمنة القيادة من OSRM. لكن لازم نفرق بين البيانات المستندة لمصادر وبين افتراضات الفريق: نسبة 10% المتأثرة، تكاليف وسعات المخازن، الميزانية، واحتمالات السيناريوهات كلها افتراضات تخطيطية وليست قياسات مؤكدة.",
+"كل Relief Kit في المشروع بيمثل احتياج شخص واحد لمدة 3 أيام: 1.5 كيلو أكل، و9 لتر مياه شرب، وخُمس خيمة. وزن الطقم التقديري 15.5 كيلو وحجمه 0.02 متر مكعب. الطلب الأساسي حوالي 10.52 مليون طقم، والطلب المتوقع بعد وزن السيناريوهات باحتمالاتها حوالي 11.32 مليون. فيه قيد لازم يتقال: الـ9 لتر مياه للشرب فقط، مش كل استخدامات المياه، وده ممكن يقلل تقدير الاحتياج الحقيقي.",
+"إحنا مش بنختبر حالة واحدة. عندنا خمس سيناريوهات واحتمال كل واحد: الطبيعي 45%، زيادة الطلب 25%، اضطراب الطرق 15%، فيضان 10%، والحدث المركب 5%. كل سيناريو بيغير الطلب أو زمن الرحلة بمضاعفات محددة. الاحتمالات دي اختيارات تخطيطية من الفريق، مش نسب تاريخية مؤكدة لتكرار الكوارث في مصر.",
+"النموذج Two-Stage. المرحلة الأولى بتحصل قبل ما نعرف السيناريو: نقرر نفتح أنهي مخازن ونخزن كام طقم في كل مخزن. المرحلة الثانية بتحصل بعد ما نعرف السيناريو: نحدد هنشحن كام لكل محافظة، وكام طلب هيفضل غير ملبّى، وكام طقم هيوصل متأخر، وكام مخزون هيفضل. قرار المخازن والمخزون لازم يكون مشترك بين كل السيناريوهات.",
+"الهدف إننا نقلل Expected Total Cost. التكلفة فيها فتح المخازن والتخزين لمدة 12 شهر، وبعدها تكلفة النقل والعقوبة على الطلب اللي ما اتخدمش والعقوبة على اللي وصل متأخر. القيود بتضمن إن كل طلب إما يتشحن أو يتسجل Unmet، وإن المخزن ما يطلعش أكتر من مخزونه، وما نخزنش في مخزن مقفول، ونلتزم بميزانية المئة مليون. الـ180 دقيقة Soft Limit، يعني التأخير مسموح لكنه عليه Penalty.",
+"الحل الأمثل فتح أربع مخازن: برج العرب، أسيوط، أسوان، والإسماعيلية. مخزن 6 أكتوبر فضل مقفول. إجمالي المخزون قبل الكارثة حوالي 1.955 مليون طقم. برج العرب وأسيوط والإسماعيلية ممتلئين بالكامل، وأسوان فيه حوالي 255 ألف من أصل 300 ألف. ده معناه إننا استخدمنا حوالي 65.2% من إجمالي السعة الاسمية للشبكة، لكن الميزانية هي اللي قيدت كمية المخزون الفعلية.",
+"التكلفة المتوقعة حوالي 1.977 مليار جنيه. أهم ملاحظة إن عقوبة الطلب غير الملبّى بتمثل حوالي 94.76% من إجمالي التكلفة. ده مش معناه إن التشغيل أو النقل غاليين؛ بالعكس، المشكلة الأساسية إن الطلب أكبر بكثير من المخزون المتاح، فالنموذج بيسجل نقص كبير وبيحسب عليه العقوبة. كمان ميزانية فتح المخازن والتخزين استُهلكت تقريبًا بالكامل: الفرق حوالي 12 قرش فقط.",
+"لما نبص على كل سيناريو لوحده، أعلى تغطية في الحالة الطبيعية واضطراب الطرق حوالي 18.59%. وفي حالة زيادة الطلب بتنزل لـ16.62%، ومع الفيضان والحدث المركب بتنزل لحوالي 14%. المتوسط المرجّح باحتمالات السيناريوهات هو 17.27% فقط. يعني فيه حوالي 9.37 مليون طقم من الطلب المتوقع مش متغطّي، والمتأخر حوالي 27.9 ألف طقم.",
+"قارنا الحل مع Baseline بسيطة اسمها Nearest-First، بتسند كل منطقة لأقرب مخزن حسب زمن الطريق. الـMILP جهّز مخزون أكتر بحوالي 380 ألف طقم، وقلل التكلفة المتوقعة 76.96 مليون جنيه، يعني 3.75%. كمان رفع التغطية من 13.91% إلى 17.27% وخفّض متوسط زمن نقل الطقم المشحون من 66.17 إلى 45.48 دقيقة. لازم نوضح إن دي مقارنة مع Heuristic Baseline، مش مع حل أمثل تاني.",
+"اختبرنا حساسية الحل لتغيير الميزانية وحد زمن الرحلة. عند ميزانية 80 مليون، النموذج بيفتح W2 وW3 وW4 والتغطية 13.25%. عند 100 مليون بيفتح أربع مخازن والتغطية 17.27%. وعند 120 مليون بيغير التشكيلة ويفتح W1 بدل W2، والتغطية بتوصل 19.71%. كمان لما نرخي حد الزمن من 180 إلى 300 دقيقة، عدد الشحنات المتأخرة بيقل لحد الصفر، لكن ده مش معناه إن 300 دقيقة معيار إنساني مناسب؛ ده مجرد اختبار لسلوك النموذج.",
+"اختبارات What-if بتوضح إن زيادة الطلب أخطر من مجرد زيادة زمن الرحلة. لو طلب S2 زاد للضعف في المناطق الست، التكلفة المتوقعة بتزيد حوالي 145.3 مليون. ولو زاد 2.5 مرة بتزيد 249 مليون. أما تأخير الطرق لخمس أضعاف، فالتكلفة بتزيد 0.45% فقط لكن التغطية في الوقت المناسب بتنخفض. أخطر نقطة تشغيلية هي مخزن برج العرب W2؛ لو اتعزل، 700 ألف طقم مش هيقدروا يخرجوا، والتكلفة تزيد 20.9 مليون تقريبًا.",
+"عملنا Monte Carlo من ألف تجربة وبـrandom seed يساوي 42. في كل مرة بنسحب سيناريو وبنضيف صدمات عشوائية للطلب والزمن. لكن مهم جدًا: قرارات فتح المخازن والمخزون بتفضل ثابتة، والتوزيع بيتم باستخدام Nearest-First heuristic، ومش بنعيد حل MILP في كل تجربة. متوسط التكلفة 2.031 مليار، ومتوسط التغطية 17.48%. كمان نسبة On-Time هنا محسوبة من الشحنات اللي اتشَحنت، مش من إجمالي الطلب.",
+"الأثر الإنساني الأهم إن المخزون المتاح بيغطي حوالي 17.27% فقط من الطلب المتوقع. وكمان الحل بيقلل التكلفة، لكنه مش بيضمن عدالة التوزيع؛ لأن النموذج مفيهوش حد أدنى للتغطية لكل محافظة ولا وزن للأولوية الإنسانية. في السيناريو الأساسي فيه محافظات زي القاهرة والجيزة والقليوبية وسوهاج ما وصلهاش شحنات. وده مش معناه إنها مش محتاجة، ده نتيجة دالة الهدف والميزانية والقيود الحالية.",
+"الخلاصة إن الـMILP حسّن النتيجة مقارنة بالـNearest-First: قلل التكلفة 3.75% ورفع التغطية 3.36 نقطة مئوية. لكن المشكلة الأساسية ما زالت موجودة: الموارد المتاحة أقل بكثير من الطلب، وعقوبة Unmet Demand هي أكبر بند في التكلفة. التوصيات الأساسية: نوحّد قاعدة الطرق، نراجع الافتراضات والتكاليف، نضيف قيود عدالة للتغطية، ونحط خطة بديلة لمخزن W2، وبعدها نطور النموذج ليشمل إعادة الإمداد والأسطول والطرق المتضررة.",
+"اختموا بجملة واحدة: هدفنا مش بس نختار أقل تكلفة، لكن نستخدم النموذج عشان نكشف فجوات التغطية ونحدد إزاي نجهز شبكة إغاثة أكثر كفاءة ومرونة وعدالة. وبعدها افتحوا المجال للأسئلة.",
+""
+  ];
+  var idx=0;
+  function parseHash(){
+    var m=/^#(\d+)$/.exec(location.hash);
+    if(m){var n=parseInt(m[1],10)-1; if(n>=0&&n<total) return n;}
+    return 0;
+  }
+  function show(i){
+    if(i<0) i=0; if(i>total-1) i=total-1;
+    idx=i;
+    slides.forEach(function(s,k){s.classList.toggle('is-active',k===i);});
+    var pad=(i+1<10?'0':'')+(i+1);
+    document.getElementById('count').textContent=pad+' / '+(total<10?'0':'')+total;
+    document.getElementById('progress').style.width=((i+1)/total*100)+'%';
+    document.getElementById('notesText').textContent=NOTES[i]||'';
+    history.replaceState(null,'','#'+(i+1));
+  }
+  function next(){show(idx+1);}
+  function prev(){show(idx-1);}
+  document.getElementById('next').addEventListener('click',next);
+  document.getElementById('prev').addEventListener('click',prev);
+  document.getElementById('notesBtn').addEventListener('click',toggleNotes);
+  document.getElementById('fsBtn').addEventListener('click',toggleFs);
+  function toggleNotes(){notesOn=!notesOn; document.getElementById('notes').classList.toggle('open',notesOn);}
+  function toggleFs(){
+    if(!document.fullscreenElement){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}
+    else{document.exitFullscreen&&document.exitFullscreen();}
+  }
+  document.addEventListener('keydown',function(e){
+    if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
+    var k=e.key;
+    if(k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k===' '){e.preventDefault();next();}
+    else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'){e.preventDefault();prev();}
+    else if(k==='Home'){show(0);}
+    else if(k==='End'){show(total-1);}
+    else if(k==='n'||k==='N'){toggleNotes();}
+    else if(k==='f'||k==='F'){toggleFs();}
+  });
+  /* Swipe */
+  var sx=null, sy=null;
+  document.addEventListener('touchstart',function(e){sx=e.touches[0].clientX; sy=e.touches[0].clientY;},{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(sx===null) return;
+    var dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){ if(dx<0) next(); else prev(); }
+    sx=null;
+  },{passive:true});
+
+  /* ---------- Tabs / selectors (shared by slides 6?, 11, 13, 14, 15) ---------- */
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('[data-group][data-key]');
+    if(!t) return;
+    var g=t.getAttribute('data-group'), key=t.getAttribute('data-key');
+    document.querySelectorAll('[data-group="'+g+'"][data-key]').forEach(function(x){
+      x.classList.toggle('is-on', x.getAttribute('data-key')===key);
+    });
+  });
+  /* Scenario bars: keep all bars visible at reduced opacity until selected */
+  function syncScen(){
+    document.querySelectorAll('.bar[data-group="scen"]').forEach(function(b){
+      b.style.opacity=b.classList.contains('is-on')?'1':'.35';
+    });
+  }
+  document.addEventListener('click',function(){setTimeout(syncScen,0);});
+  document.querySelector('.bar[data-key="S1"]').classList.add('is-on');
+  syncScen();
+
+  show(parseHash());
+  window.addEventListener('hashchange',function(){show(parseHash());});
+})();
+</script>
+
+<script>
+(function(){
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  /* Lists marked data-frag reveal item by item */
+  document.querySelectorAll('ul[data-frag]').forEach(function(ul){
+    [].forEach.call(ul.children,function(li){li.classList.add('frag');});
+  });
+  function fragsOf(s){return [].slice.call(s.querySelectorAll('.frag'));}
+  function activeIdx(){return slides.findIndex(function(s){return s.classList.contains('is-active');});}
+  /* Bars that grow when a slide opens */
+  var GROW={
+    'Slide 6':['div[style*="display:flex;overflow:hidden"] > div',false],
+    'Slide 9':['.fill',false],
+    'Slide 10':['[style*="height:30px"], [style*="height:42px"]',false],
+    'Slide 11':['.bar',true],
+    'Slide 12':['[style*="height:44px"]',false]
+  };
+  slides.forEach(function(s){
+    var g=GROW[s.getAttribute('aria-label')];
+    if(g){ s.querySelectorAll(g[0]).forEach(function(el){ el.classList.add(g[1]?'growy':'grow'); }); }
+    /* store final text for counters */
+    s.querySelectorAll('[data-count]').forEach(function(el){ el.setAttribute('data-final',el.textContent); });
+  });
+  function runCounters(s){
+    s.querySelectorAll('[data-count]').forEach(function(el){
+      var t=parseFloat(el.getAttribute('data-count')), d=parseInt(el.getAttribute('data-dec')||'0',10);
+      var fmt=function(v){return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});};
+      if(reduce){el.textContent=fmt(t);return;}
+      var st=performance.now();
+      el.textContent=fmt(0);
+      (function f(now){
+        var p=Math.min(1,(now-st)/1400), e=1-Math.pow(1-p,3);
+        el.textContent=fmt(t*e);
+        if(p<1) requestAnimationFrame(f);
+      })(st);
+    });
+  }
+  function onActivate(s){
+    setTimeout(function(){
+      s.querySelectorAll('.grow,.growy').forEach(function(el){el.classList.add('in');});
+    },reduce?0:180);
+    runCounters(s);
+  }
+  function onDeactivate(s){
+    s.querySelectorAll('.grow,.growy').forEach(function(el){el.classList.remove('in');});
+  }
+  var last=-1;
+  function sync(){
+    var i=activeIdx();
+    if(i<0) return;
+    slides.forEach(function(s,k){ if(k!==i) onDeactivate(s); });
+    if(i===last) return;
+    var forward = last<0 ? null : i>last;
+    fragsOf(slides[i]).forEach(function(f){
+      /* forward: start hidden; backward or deep link: show all */
+      f.classList.toggle('in', forward!==true);
+      f.style.transition = 'none';
+      void f.offsetWidth; f.style.transition='';
+    });
+    last=i;
+    onActivate(slides[i]);
+  }
+  var mo=new MutationObserver(sync);
+  slides.forEach(function(s){mo.observe(s,{attributes:true,attributeFilter:['class']});});
+  /* Step through fragments before advancing */
+  function fragStep(dir){
+    var s=slides[activeIdx()]; if(!s) return false;
+    var fs=fragsOf(s);
+    if(dir>0){
+      var h=fs.find(function(f){return !f.classList.contains('in');});
+      if(h){h.classList.add('in');return true;}
+    } else {
+      var sh=fs.filter(function(f){return f.classList.contains('in');});
+      if(sh.length){sh[sh.length-1].classList.remove('in');return true;}
+    }
+    return false;
+  }
+  document.addEventListener('keydown',function(e){
+    var fwd=['ArrowRight','ArrowDown','PageDown',' '].indexOf(e.key)>-1;
+    var back=['ArrowLeft','ArrowUp','PageUp'].indexOf(e.key)>-1;
+    if(!fwd&&!back) return;
+    if(fragStep(fwd?1:-1)){e.preventDefault();e.stopImmediatePropagation();}
+  },true);
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('#next,#prev'); if(!b) return;
+    if(fragStep(b.id==='next'?1:-1)){e.preventDefault();e.stopImmediatePropagation();}
+  },true);
+  /* Ambient network motion on the cover: illustrative shipment dots */
+  function addFlow(svg){
+    if(reduce||!svg) return;
+    var NS='http://www.w3.org/2000/svg';
+    var g=document.createElementNS(NS,'g'); svg.appendChild(g);
+    var WX=330, wy=[120,230,340,450,560];
+    var D=[]; for(var r=0;r<3;r++){for(var c=0;c<9;c++){D.push([600+c*44,150+r*190]);}}
+    var seed=7; function rnd(){seed=(seed*9301+49297)%233280; return seed/233280;}
+    for(var i=1;i<5;i++){
+      for(var k=0;k<4;k++){
+        var d=D[Math.floor(rnd()*27)];
+        var path='M '+WX+' '+wy[i]+' L '+d[0]+' '+d[1];
+        for(var j=0;j<2;j++){
+          var dot=document.createElementNS(NS,'circle');
+          dot.setAttribute('r','3.2'); dot.setAttribute('class','flowdot');
+          var m=document.createElementNS(NS,'animateMotion');
+          m.setAttribute('dur',(2.6+rnd()*1.6).toFixed(2)+'s');
+          m.setAttribute('repeatCount','indefinite');
+          m.setAttribute('begin','-'+(rnd()*3).toFixed(2)+'s');
+          m.setAttribute('path',path);
+          dot.appendChild(m); g.appendChild(dot);
+        }
+      }
+    }
+  }
+  addFlow(document.querySelector('svg[data-net="cover"]'));
+  sync();
+})();
+</script>
+</body>
+</html>
