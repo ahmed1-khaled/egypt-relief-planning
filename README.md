@@ -1,12 +1,12 @@
-# Egypt Disaster Relief Pre-positioning
+# Egypt Relief Planning
 
 A scenario-based humanitarian logistics planning project for Egypt. The model uses a two-stage mixed-integer linear programming (MILP) formulation to select pre-disaster warehouse locations and inventory levels, then evaluate relief-kit allocation across five demand and disruption scenarios.
 
-This repository brings together the mathematical model, prepared input data, validation scripts, sensitivity analysis, Monte Carlo evaluation, documented results, and an interactive presentation.
+This repository brings together the mathematical model, prepared input data, validation scripts, sensitivity analysis, Monte Carlo evaluation, documented results, a project website, and a separate interactive presentation.
 
 ## Project at a glance
 
-**[View the interactive project presentation](https://ahmed1-khaled.github.io/disaster-relief-milp/)**
+**[Visit the project website](https://ahmed1-khaled.github.io/disaster-relief-milp/)** · **[Open the full presentation](https://ahmed1-khaled.github.io/disaster-relief-milp/presentation.html)**
 
 - Geography: 27 governorate-level demand zones in Egypt.
 - Facilities: 5 candidate pre-positioning warehouses.
@@ -35,14 +35,15 @@ The Monte Carlo experiment runs 1,000 realizations with a fixed first-stage stoc
 
 ## Explore the project
 
-- Interactive presentation: open docs/index.html. It is also configured as the GitHub Pages entry point when Pages is enabled.
+- Project website: docs/index.html (published through GitHub Pages).
+- Interactive 19-slide presentation: docs/presentation.html.
 - Core MILP solution: results/MILP_Results_Marinos.xlsx.
 - Constraint verification tables: results/Results_Tables_Fahd.xlsx.
 - Consolidated baseline and sensitivity results: results/Team3_Final_rebuilt.xlsx.
 - Monte Carlo results (1,000 runs): results/Monte_Carlo_Results_Team4_global.xlsx.
 - Final course report: docs/reports/Group19_Final_Report.docx.
 - Mathematical formulation: docs/model/Mathematical_Model.docx.
-- Scenario what-if analysis: docs/scenario-analysis/Scenario_WhatIf_Analysis.docx.
+- Scenario analysis: docs/scenario-analysis/Team4_Scenario_Analysis.docx.
 
 ## Repository structure
 
