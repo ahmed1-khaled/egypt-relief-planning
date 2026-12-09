@@ -25,4 +25,4 @@ jobs:
       - name: Validate input workbook
         run: python src/validate_inputs.py
       - name: Run tests
-        run: pytest -q
+        run: python -m pytest -q

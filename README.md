@@ -6,6 +6,8 @@ This repository brings together the mathematical model, prepared input data, val
 
 ## Project at a glance
 
+**[View the interactive project presentation](https://ahmed1-khaled.github.io/egypt-disaster-relief-prepositioning-milp/)**
+
 - Geography: 27 governorate-level demand zones in Egypt.
 - Facilities: 5 candidate pre-positioning warehouses.
 - Uncertainty: 5 scenarios with specified probabilities and demand / travel-time multipliers.
