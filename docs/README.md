@@ -1,6 +1,6 @@
-# Disaster Relief Pre-positioning in Egypt: interactive deck (v2)
+# Egypt Relief Planning: interactive presentation
 
-Open `index.html` in Chrome, Edge or Firefox. Keep the `assets/` folder beside it.
+Open `presentation.html` in Chrome, Edge or Firefox. Keep the `assets/` folder beside it. The project website is in `index.html`.
 
 ## Controls
 - → / Space / PageDown: reveal the next step on the slide; when all steps are shown, go to the next slide.
