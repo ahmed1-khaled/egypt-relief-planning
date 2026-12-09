@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142b3b">
+<meta name="description" content="Reference parameters, travel-time rule alternatives, baseline definition and Monte Carlo interpretation for Egypt Relief Planning.">
+<title>Model Conventions | Egypt Relief Planning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#142b3b;--muted:#65747c;--paper:#f5f2eb;--white:#fffefa;--line:#d9ded9;--teal:#287e75;--blue:#2b6d8a;--amber:#c9953d;--terra:#bd6857;--serif:"Source Serif 4",Georgia,serif;--sans:"IBM Plex Sans","Segoe UI",sans-serif;--mono:"IBM Plex Mono",Consolas,monospace;--wrap:1050px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.7 var(--sans);-webkit-font-smoothing:antialiased}a{color:inherit}.wrap{width:min(var(--wrap),calc(100% - 48px));margin:auto}.top{position:sticky;top:0;z-index:5;background:rgba(245,242,235,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}.nav{height:72px;display:flex;justify-content:space-between;align-items:center;gap:20px}.brand{display:flex;align-items:center;gap:12px;text-decoration:none}.mark{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--paper);font:500 10px var(--mono)}.brand b{display:block;font-size:13px}.brand small{display:block;color:var(--muted);font:400 9px var(--mono);letter-spacing:.1em;margin-top:3px}.back{padding:9px 13px;border:1px solid var(--ink);background:var(--ink);color:white;text-decoration:none;font-size:11px;font-weight:600}.back:hover{background:var(--teal);border-color:var(--teal)}.hero{padding:75px 0 48px;background:var(--ink);color:var(--paper)}.kicker{color:#b4c4c9;font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase}.kicker:before{content:"";display:inline-block;width:24px;height:1px;background:var(--amber);vertical-align:middle;margin-right:10px}.hero h1{font:500 clamp(43px,6vw,68px)/1.02 var(--serif);letter-spacing:-.04em;margin:20px 0 14px;max-width:760px}.hero p{max-width:680px;color:#bdcbd0;margin:0;font-size:15px}.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:27px}.hero-meta span{border:1px solid #45606e;padding:6px 10px;color:#c5d0d2;font:400 9px var(--mono);letter-spacing:.05em}.content{padding:48px 0 84px}.section-title{display:flex;justify-content:space-between;align-items:end;gap:25px;margin:0 0 22px}.section-title h2{font:500 29px/1.12 var(--serif);margin:0}.section-title p{color:var(--muted);font-size:11px;margin:0;max-width:380px}.parameter-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}.parameter{padding:19px;background:var(--white);border:1px solid var(--line)}.parameter small{display:block;color:var(--muted);font-size:10px}.parameter strong{display:block;margin-top:7px;font:500 20px/1.25 var(--serif)}.parameter .unit{color:var(--teal);font:400 9px var(--mono);margin-top:7px}.note{margin:20px 0 43px;padding:20px 23px;border-left:3px solid var(--amber);background:#eeece4;color:#56666d;font-size:12px}.note strong{color:var(--ink)}.rule-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.rule{position:relative;padding:22px;background:var(--white);border:1px solid var(--line)}.rule.reference{border-top:3px solid var(--teal)}.rule.alternative{border-top:3px solid #aebbc0}.rule .flag{color:var(--teal);font:500 9px var(--mono);text-transform:uppercase;letter-spacing:.1em}.rule.alternative .flag{color:var(--muted)}.rule h3{font:500 21px var(--serif);margin:10px 0}.rule p{margin:0;color:#56666d;font-size:11px}.comparison{margin-top:17px;background:var(--white);border:1px solid var(--line);padding:21px}.comparison h3{margin:0 0 12px;font:500 20px var(--serif)}.comparison-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.comparison-item{padding:14px;background:#f1f1e9}.comparison-item span{display:block;color:var(--muted);font:500 9px var(--mono);text-transform:uppercase}.comparison-item strong{display:block;margin-top:6px;font:500 23px var(--serif)}.comparison-item small{display:block;color:#56666d;font-size:10px;margin-top:4px}.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}.method{padding:22px;border:1px solid var(--line);background:var(--white)}.method .tag{color:var(--blue);font:500 9px var(--mono);text-transform:uppercase;letter-spacing:.1em}.method h3{font:500 22px var(--serif);margin:10px 0}.method p{margin:0;color:#56666d;font-size:11px}.bulletline{margin:10px 0 0;padding:0;list-style:none}.bulletline li{padding:9px 0;border-top:1px solid #e9eae4;color:#56666d;font-size:11px}.bulletline li:before{content:"—";color:var(--teal);font-family:var(--mono);margin-right:9px}.section{margin-top:47px}.closing-note{margin-top:35px;padding:24px 26px;background:var(--ink);color:var(--paper)}.closing-note h2{margin:0 0 7px;font:500 25px var(--serif)}.closing-note p{margin:0;color:#bbc9cc;font-size:12px}.footnote{padding:18px 0;border-top:1px solid var(--line);margin-top:36px;color:var(--muted);font-size:10px}footer{background:#102433;color:#a8b8bc;padding:22px 0;font-size:10px}.footer{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}.footer a{color:#e0e8e5;text-decoration:none}
+@media(max-width:760px){.wrap{width:calc(100% - 32px)}.nav{height:64px}.brand small{font-size:8px}.hero{padding:55px 0 38px}.content{padding:34px 0 60px}.parameter-grid,.rule-grid{grid-template-columns:1fr 1fr}.method-grid{grid-template-columns:1fr}.section-title{align-items:start;flex-direction:column;gap:7px}.hero h1{font-size:48px}}
+@media(max-width:480px){.parameter-grid,.rule-grid,.comparison-grid{grid-template-columns:1fr}.parameter strong{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap nav">
+<a class="brand" href="./" aria-label="Egypt Relief Planning home"><span class="mark">ERP</span><span><b>Egypt Relief Planning</b><small>OPERATIONS RESEARCH · GROUP 19</small></span></a>
+<a class="back" href="./">← Back to project</a>
+</div></header>
+<section class="hero"><div class="wrap">
+<div class="kicker">Research documentation · 02</div>
+<h1>Model notes & reference conventions.</h1>
+<p>The parameters used for the published reference run, the travel-time interpretations preserved in the source material, and how to read the baseline and Monte Carlo comparisons.</p>
+<div class="hero-meta"><span>Two-stage MILP</span><span>Global rule = reference</span><span>Alternatives retained</span></div>
+</div></section>
+<main class="content"><div class="wrap">
+<div class="section-title"><h2>Reference configuration</h2><p>These are the values used by the documented reference run unless stated otherwise.</p></div>
+<div class="parameter-grid">
+<div class="parameter"><small>Facility budget</small><strong>EGP 100,000,000</strong><div class="unit">TOTAL PREPARATION BUDGET</div></div>
+<div class="parameter"><small>Storage horizon</small><strong>12 months</strong><div class="unit">PRE-POSITIONING PERIOD</div></div>
+<div class="parameter"><small>Maximum open warehouses</small><strong>5</strong><div class="unit">CANDIDATE FACILITIES</div></div>
+<div class="parameter"><small>Maximum response time</small><strong>180 minutes</strong><div class="unit">SOFT THRESHOLD</div></div>
+<div class="parameter"><small>Unmet-demand penalty</small><strong>EGP 200 / kit</strong><div class="unit">UNSERVED DEMAND</div></div>
+<div class="parameter"><small>Late-delivery penalty</small><strong>EGP 50 / kit</strong><div class="unit">LATE SHIPMENTS</div></div>
+<div class="parameter"><small>Transport rate</small><strong>EGP 0.02 / kit-km</strong><div class="unit">DISTANCE-BASED COST</div></div>
+<div class="parameter"><small>Demand basis</small><strong>Risk-adjusted affected population</strong><div class="unit">GOVERNORATE DEMAND</div></div>
+<div class="parameter"><small>Travel-time rule</small><strong>Global</strong><div class="unit">REFERENCE CONVENTION</div></div>
+</div>
+<div class="note"><strong>Penalty relationship.</strong> The late-delivery penalty is kept below the marginal unmet-demand penalty less the maximum storage and transport cost of a served kit. Under the reference assumptions, this prevents a late delivery from becoming more expensive than leaving the kit undelivered.</div>
+
+<section class="section"><div class="section-title"><h2>Travel-time rule ambiguity</h2><p>Different project files describe how scenario route multipliers are applied. The distinction matters most for late-delivery counts.</p></div>
+<div class="rule-grid">
+<article class="rule reference"><span class="flag">Reference rule</span><h3>Global</h3><p>In scenarios with a travel-time multiplier, apply it to every warehouse-to-zone route. This is the convention used for the published deterministic reference results.</p></article>
+<article class="rule alternative"><span class="flag">Alternative · Team2</span><h3>Team2</h3><p>S3 applies the multiplier to routes into D01, D02 or D12 and routes leaving W5. S4/S5 apply it only to routes into affected zones.</p></article>
+<article class="rule alternative"><span class="flag">Alternative</span><h3>Either</h3><p>Apply the multiplier when the route’s warehouse or demand zone appears in the scenario’s affected-node list.</p></article>
+</div>
+<div class="comparison">
+<h3>Reference objective comparison</h3>
+<div class="comparison-grid">
+<div class="comparison-item"><span>Global · Reference</span><strong>EGP 1,976,940,339.78</strong><small>Reproduces the saved reference objective.</small></div>
+<div class="comparison-item"><span>Team2 · Alternative</span><strong>EGP 1,975,892,494</strong><small>About 0.053% lower than the Global objective.</small></div>
+</div>
+<p style="margin:15px 0 0;color:#56666d;font-size:11px">Although the objective difference is small, archived comparisons show a substantially different S3 late-kit count: approximately 100,759 under Global versus 7,732 under Team2. Keep outputs generated under different route rules separate.</p>
+</div>
+<div class="note"><strong>Implementation note.</strong> The <span style="font-family:var(--mono)">sensitivity_analysis.py</span> script retains the alternative rules so reviewers can inspect their impact instead of treating the convention as a hidden implementation detail.</div>
+</section>
+
+<section class="section"><div class="section-title"><h2>How the comparisons are defined</h2><p>Two parts of the project use different evaluation methods. They answer related, but not identical, questions.</p></div>
+<div class="method-grid">
+<article class="method"><span class="tag">Deterministic benchmark</span><h3>Nearest-first baseline</h3><p>The baseline is a greedy heuristic, not a second optimization model. It is used as a benchmark for the value of optimising warehouse placement and stock under the stated assumptions.</p>
+<ul class="bulletline"><li>Assign zones to their nearest warehouse using S1 travel time.</li><li>Rank warehouses by the demand assigned to them.</li><li>Open facilities within the same budget and maximum-open constraints.</li><li>Dispatch stock nearest-first, considering larger-demand zones first.</li></ul>
+<p style="margin-top:12px">The baseline and MILP use the same cost components and scenario weights. This is not a comparison against a commercial emergency-response system.</p></article>
+<article class="method"><span class="tag">Stochastic stress experiment</span><h3>Monte Carlo interpretation</h3><p>The experiment evaluates conditional dispatch performance with the first-stage plan held fixed. It does not re-optimise the warehouse decisions for each random draw.</p>
+<ul class="bulletline"><li>1,000 realisations with random seed 42.</li><li>Demand shocks use a 10% coefficient of variation.</li><li>Travel-time shocks use 12%; normal draws are clipped to the ranges documented in the code.</li><li>A second-stage linear program reallocates stock to minimise transport, unmet-demand and lateness costs.</li></ul>
+<p style="margin-top:12px">The workbook therefore reports stress-test results under uncertain conditions, not a forecast of real-world disasters and not a second MILP optimum.</p></article>
+</div>
+</section>
+<div class="closing-note"><h2>Keep the convention attached to every result.</h2><p>When reproducing or comparing outputs, record the travel-time rule used. Do not mix deterministic Global results with Monte Carlo outputs generated under Team2 dispatch conventions.</p></div>
+<p class="footnote">This page presents the contents of <span style="font-family:var(--mono)">docs/MODEL_NOTES.md</span> in a readable site layout. The Markdown source file remains in the repository as the editable technical record.</p>
+</div></main>
+<footer><div class="wrap footer"><span>Egypt Relief Planning · Group 19</span><span>Academic model documentation · Reference conventions</span><a href="./">Return to project overview ↑</a></div></footer>
+</body></html>
